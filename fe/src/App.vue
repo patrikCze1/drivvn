@@ -69,7 +69,7 @@ function resetGame() {
     </div>
 
     <template v-if="!gameEnded">
-      <span>Cards remaining: {{ deck.length }}</span>
+      <span class="cards-remaining">Cards remaining: {{ deck.length }}</span>
 
       <AppButton @click="drawCard">Draw Card</AppButton>
     </template>
