@@ -37,6 +37,7 @@ vi.mock('../composables/useDeck', () => ({
 }))
 
 beforeEach(() => {
+  localStorage.clear()
   drawIndex = 0
   mockDeckId.value = 'test123'
   mockRemaining.value = 52
@@ -58,9 +59,15 @@ describe('App', () => {
     expect(wrapper.text()).toContain('Draw Card')
   })
 
-  it('calls initDeck on mount', () => {
+  it('calls initDeck on mount when no saved deck', () => {
+    mockDeckId.value = ''
     mount(App)
     expect(mockInitDeck).toHaveBeenCalled()
+  })
+
+  it('does not call initDeck on mount when deck exists', () => {
+    mount(App)
+    expect(mockInitDeck).not.toHaveBeenCalled()
   })
 
   it('shows cards remaining count', () => {

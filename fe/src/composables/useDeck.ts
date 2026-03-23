@@ -1,4 +1,4 @@
-import { shallowRef } from 'vue'
+import { shallowRef, watch } from 'vue'
 import type {
   ApiCard,
   Card,
@@ -8,6 +8,7 @@ import type {
   Suit,
   Value,
 } from '@/types/types'
+import { loadDeckState, saveDeckState, clearDeckState } from '@/utils/storage'
 
 const API_BASE = 'https://deckofcardsapi.com/api/deck'
 
@@ -46,10 +47,17 @@ function responseIsError<T>(res: T | ErrorResponse): res is ErrorResponse {
 }
 
 export function useDeck() {
-  const deckId = shallowRef('')
-  const remaining = shallowRef(52)
+  const saved = loadDeckState()
+  const deckId = shallowRef(saved?.deckId ?? '')
+  const remaining = shallowRef(saved?.remaining ?? 52)
   const loading = shallowRef(false)
   const error = shallowRef<boolean | string>(false)
+
+  watch([deckId, remaining], () => {
+    if (deckId.value) {
+      saveDeckState({ deckId: deckId.value, remaining: remaining.value })
+    }
+  })
 
   async function initDeck() {
     loading.value = true
@@ -98,6 +106,7 @@ export function useDeck() {
   }
 
   async function reset() {
+    clearDeckState()
     await initDeck()
   }
 

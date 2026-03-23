@@ -15,6 +15,9 @@ A card matching game built with Vue 3 and TypeScript.
 
 - Vue 3 + TypeScript
 - Vite
+- [Deck of Cards API](https://deckofcardsapi.com/) for deck management
+- Web Audio API for sound effects
+- localStorage for game state persistence
 - Vitest (unit tests)
 - Playwright (E2E tests)
 
@@ -23,14 +26,17 @@ A card matching game built with Vue 3 and TypeScript.
 ```
 src/
 ├── components/
-│   ├── AppButton.vue    # Draw card button
+│   ├── AppButton.vue    # Draw card button with press animation
 │   └── AppCard.vue      # Card display with flip/slide animations
+├── composables/
+│   └── useDeck.ts       # Deck API integration and state management
 ├── types/
-│   └── types.d.ts       # Card, Suit, Value types
+│   └── types.d.ts       # Card, Suit, Value, API response types
 ├── utils/
 │   ├── constants.ts     # Suits, values, symbols, colors
-│   ├── game.ts          # Deck creation, shuffle, suit helpers
-│   └── sound.ts         # Web Audio API snap sound
+│   ├── game.ts          # Suit symbol/color helpers
+│   ├── sound.ts         # Web Audio API snap sound
+│   └── storage.ts       # localStorage persistence
 ├── __tests__/           # Unit tests
 ├── App.vue              # Game logic and layout
 └── main.ts              # App entry point

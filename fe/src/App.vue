@@ -1,28 +1,42 @@
 <script setup lang="ts">
-import { computed, onMounted, shallowRef } from 'vue'
+import { computed, onMounted, shallowRef, watch } from 'vue'
 import AppButton from './components/AppButton.vue'
 import AppCard from './components/AppCard.vue'
 import type { Card } from './types/types'
 import { useDeck } from './composables/useDeck'
 import { suitColor, suitSymbol } from './utils/game'
 import { playSnapSound } from './utils/sound'
+import { loadGameState, saveGameState, clearGameState } from './utils/storage'
 
 const { deckId, remaining, loading, error: deckError, initDeck, draw, reset: resetDeck } = useDeck()
 
-const previousCard = shallowRef<Card | null>(null)
-const currentCard = shallowRef<Card | null>(null)
-const snapSuitCount = shallowRef(0)
-const snapValueCount = shallowRef(0)
-const snapMessage = shallowRef('')
+const saved = loadGameState()
+const previousCard = shallowRef<Card | null>(saved?.previousCard ?? null)
+const currentCard = shallowRef<Card | null>(saved?.currentCard ?? null)
+const snapSuitCount = shallowRef(saved?.snapSuitCount ?? 0)
+const snapValueCount = shallowRef(saved?.snapValueCount ?? 0)
+const snapMessage = shallowRef(getInitialSnapMessage())
 const snapKey = shallowRef(0)
 const gameEnded = computed(() => deckId.value !== '' && remaining.value === 0)
 
+watch([previousCard, currentCard, snapSuitCount, snapValueCount], () => {
+  saveGameState({
+    previousCard: previousCard.value,
+    currentCard: currentCard.value,
+    snapSuitCount: snapSuitCount.value,
+    snapValueCount: snapValueCount.value,
+  })
+})
+
 onMounted(() => {
-  initDeck()
+  if (!deckId.value) {
+    initDeck()
+  }
 })
 
 async function drawCard() {
   previousCard.value = currentCard.value
+  snapMessage.value = ''
   const card = await draw()
   if (!card) return
 
@@ -44,8 +58,15 @@ async function drawCard() {
   }
 }
 
+function getInitialSnapMessage() {
+  if (!saved) return ''
+  if (saved?.currentCard?.value === saved?.previousCard?.value) return 'SNAP VALUE!'
+  if (saved?.currentCard?.suit === saved?.previousCard?.suit) return 'SNAP SUIT!'
+}
+
 async function resetGame() {
   await resetDeck()
+  clearGameState()
   previousCard.value = null
   currentCard.value = null
   snapSuitCount.value = 0
