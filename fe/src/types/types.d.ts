@@ -5,3 +5,30 @@ export interface Card {
   suit: Suit
   value: Value
 }
+
+export interface ErrorResponse {
+  success: boolean
+  error: string
+}
+
+export interface DeckResponse {
+  success: boolean
+  deck_id: string
+  shuffled: boolean
+  remaining: number
+}
+
+export interface DrawResponse {
+  success: boolean
+  deck_id: string
+  cards: ApiCard[]
+  remaining: number
+}
+
+export interface ApiCard {
+  code: string
+  image: string
+  images: Record<string, string>
+  value: string
+  suit: string
+}

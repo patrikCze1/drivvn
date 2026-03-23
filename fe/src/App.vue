@@ -1,25 +1,32 @@
 <script setup lang="ts">
-import { computed, ref, shallowRef } from 'vue'
+import { computed, onMounted, shallowRef } from 'vue'
 import AppButton from './components/AppButton.vue'
 import AppCard from './components/AppCard.vue'
 import type { Card } from './types/types'
-import { createDeck, shuffle, suitColor, suitSymbol } from './utils/game'
+import { useDeck } from './composables/useDeck'
+import { suitColor, suitSymbol } from './utils/game'
 import { playSnapSound } from './utils/sound'
 
-const deck = ref<Card[]>(shuffle(createDeck()))
+const { deckId, remaining, loading, error: deckError, initDeck, draw, reset: resetDeck } = useDeck()
+
 const previousCard = shallowRef<Card | null>(null)
 const currentCard = shallowRef<Card | null>(null)
 const snapSuitCount = shallowRef(0)
 const snapValueCount = shallowRef(0)
 const snapMessage = shallowRef('')
 const snapKey = shallowRef(0)
-const gameEnded = computed(() => deck.value.length === 0)
+const gameEnded = computed(() => deckId.value !== '' && remaining.value === 0)
 
-function drawCard() {
-  if (deck.value.length === 0) return
+onMounted(() => {
+  initDeck()
+})
 
+async function drawCard() {
   previousCard.value = currentCard.value
-  currentCard.value = deck.value.pop()!
+  const card = await draw()
+  if (!card) return
+
+  currentCard.value = card
 
   snapMessage.value = ''
   if (previousCard.value && currentCard.value) {
@@ -37,13 +44,21 @@ function drawCard() {
   }
 }
 
-function resetGame() {
-  deck.value = shuffle(createDeck())
+async function resetGame() {
+  await resetDeck()
   previousCard.value = null
   currentCard.value = null
   snapSuitCount.value = 0
   snapValueCount.value = 0
   snapMessage.value = ''
+}
+
+async function handleClick() {
+  if (!deckId.value) {
+    await initDeck()
+  } else {
+    await drawCard()
+  }
 }
 </script>
 
@@ -69,9 +84,9 @@ function resetGame() {
     </div>
 
     <template v-if="!gameEnded">
-      <span class="cards-remaining">Cards remaining: {{ deck.length }}</span>
+      <span class="cards-remaining">Cards remaining: {{ remaining }}</span>
 
-      <AppButton @click="drawCard">Draw Card</AppButton>
+      <AppButton :disabled="loading" @click="handleClick">Draw Card</AppButton>
     </template>
     <div v-else class="results">
       <p>Suit Matches: {{ snapSuitCount }}</p>
@@ -79,6 +94,10 @@ function resetGame() {
 
       <AppButton @click="resetGame">Play Again</AppButton>
     </div>
+
+    <p v-if="deckError" class="error">
+      {{ deckError === true ? 'Something went wrong' : deckError }}
+    </p>
   </div>
 </template>
 
@@ -139,5 +158,15 @@ function resetGame() {
 
 .results button {
   margin-top: 1rem;
+}
+
+.error {
+  background: #fdecea;
+  color: #b71c1c;
+  border: 1px solid #f5c6cb;
+  border-radius: 8px;
+  padding: 12px 20px;
+  font-size: 0.95rem;
+  font-weight: 500;
 }
 </style>

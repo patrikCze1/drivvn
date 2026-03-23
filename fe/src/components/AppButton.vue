@@ -31,4 +31,9 @@
   border-bottom-width: 1px;
   background: #0f1a22;
 }
+
+.draw-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
 </style>
