@@ -1,73 +1,83 @@
-# .
+# SNAP Card Game
 
-This template should help get you started developing with Vue 3 in Vite.
+A card matching game built with Vue 3 and TypeScript.
 
-## Recommended IDE Setup
+## Rules
 
-[VS Code](https://code.visualstudio.com/) + [Vue (Official)](https://marketplace.visualstudio.com/items?itemName=Vue.volar) (and disable Vetur).
+1. A standard 52-card French deck is shuffled at the start
+2. Click **Draw Card** to reveal a card
+3. Each draw moves the current card to the left and reveals a new card on the right
+4. If both cards share the same suit → **SNAP SUIT!**
+5. If both cards share the same value → **SNAP VALUE!**
+6. After all 52 cards are drawn, the game ends and displays the final score
 
-## Recommended Browser Setup
+## Tech Stack
 
-- Chromium-based browsers (Chrome, Edge, Brave, etc.):
-  - [Vue.js devtools](https://chromewebstore.google.com/detail/vuejs-devtools/nhdogjmejiglipccpnnnanhbledajbpd)
-  - [Turn on Custom Object Formatter in Chrome DevTools](http://bit.ly/object-formatters)
-- Firefox:
-  - [Vue.js devtools](https://addons.mozilla.org/en-US/firefox/addon/vue-js-devtools/)
-  - [Turn on Custom Object Formatter in Firefox DevTools](https://fxdx.dev/firefox-devtools-custom-object-formatters/)
+- Vue 3 + TypeScript
+- Vite
+- Vitest (unit tests)
+- Playwright (E2E tests)
 
-## Type Support for `.vue` Imports in TS
+## Project Structure
 
-TypeScript cannot handle type information for `.vue` imports by default, so we replace the `tsc` CLI with `vue-tsc` for type checking. In editors, we need [Volar](https://marketplace.visualstudio.com/items?itemName=Vue.volar) to make the TypeScript language service aware of `.vue` types.
+```
+src/
+├── components/
+│   ├── AppButton.vue    # Draw card button
+│   └── AppCard.vue      # Card display with flip/slide animations
+├── types/
+│   └── types.d.ts       # Card, Suit, Value types
+├── utils/
+│   ├── constants.ts     # Suits, values, symbols, colors
+│   ├── game.ts          # Deck creation, shuffle, suit helpers
+│   └── sound.ts         # Web Audio API snap sound
+├── __tests__/           # Unit tests
+├── App.vue              # Game logic and layout
+└── main.ts              # App entry point
+e2e/
+└── vue.spec.ts          # E2E tests
+```
 
-## Customize configuration
-
-See [Vite Configuration Reference](https://vite.dev/config/).
-
-## Project Setup
+## Setup
 
 ```sh
 pnpm install
 ```
 
-### Compile and Hot-Reload for Development
+### Development
 
 ```sh
 pnpm dev
 ```
 
-### Type-Check, Compile and Minify for Production
+### Build
 
 ```sh
 pnpm build
 ```
 
-### Run Unit Tests with [Vitest](https://vitest.dev/)
+### Tests
 
 ```sh
+# Unit tests
 pnpm test:unit
-```
 
-### Run End-to-End Tests with [Playwright](https://playwright.dev)
-
-```sh
-# Install browsers for the first run
+# E2E tests (install browsers on first run)
 npx playwright install
-
-# When testing on CI, must build the project first
-pnpm build
-
-# Runs the end-to-end tests
 pnpm test:e2e
-# Runs the tests only on Chromium
-pnpm test:e2e --project=chromium
-# Runs the tests of a specific file
-pnpm test:e2e tests/example.spec.ts
-# Runs the tests in debug mode
-pnpm test:e2e --debug
 ```
 
-### Lint with [ESLint](https://eslint.org/)
+### Lint & Format
 
 ```sh
 pnpm lint
+pnpm format
 ```
+
+### Docker
+
+```sh
+docker compose up --build
+```
+
+App runs at `http://localhost:8080`.
