@@ -12,14 +12,25 @@ export function getAllCars(params: PaginationParams): { data: CarSummary[]; tota
 
 export function getCarById(id: number): CarDetail | undefined {
   const row = getDb()
-    .prepare(`
+    .prepare(
+      `
       SELECT c.id, c.make, c.model, c.build_date AS buildDate,
              co.id AS colourId, co.name AS colourName
       FROM car c
       JOIN colour co ON co.id = c.colour_id
       WHERE c.id = ?
-    `)
-    .get(id) as { id: number; make: string; model: string; buildDate: string; colourId: number; colourName: string } | undefined;
+    `,
+    )
+    .get(id) as
+    | {
+        id: number;
+        make: string;
+        model: string;
+        buildDate: string;
+        colourId: number;
+        colourName: string;
+      }
+    | undefined;
   if (!row) return undefined;
   return {
     id: row.id,
@@ -29,7 +40,6 @@ export function getCarById(id: number): CarDetail | undefined {
     colour: { id: row.colourId, name: row.colourName },
   };
 }
-
 
 export function createCar(dto: CreateCarDto): Car {
   const result = getDb()
